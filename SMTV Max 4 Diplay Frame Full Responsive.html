@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>4 Screen Browser & Video Player</title>
+
+<style>
+
+/* RESET */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial, Helvetica, sans-serif;
+    background:#ffffff;
+    color:#111827;
+    overflow-x:hidden;
+}
+
+/* MAIN */
+.container{
+    width:100%;
+    max-width:100%;
+    padding:8px;
+}
+
+/* TOP PANEL */
+.top-panel{
+    background:#f8fafc;
+    border:1px solid #dbeafe;
+    border-radius:14px;
+    padding:12px;
+    margin-bottom:10px;
+}
+
+/* TITLE */
+.title{
+    text-align:center;
+    margin-bottom:12px;
+}
+
+.title h1{
+    font-size:24px;
+    color:#0f172a;
+    margin-bottom:4px;
+}
+
+.title p{
+    font-size:13px;
+    color:#64748b;
+}
+
+/* GLOBAL TOGGLE */
+#globalToggle{
+
+    position:fixed;
+
+    top:10px;
+    right:10px;
+
+    z-index:9999;
+
+    display:flex;
+    align-items:center;
+
+    height:44px;
+    width:44px;
+
+    overflow:hidden;
+
+    border:none;
+    border-radius:12px;
+
+    background:#111827;
+    color:white;
+
+    cursor:pointer;
+
+    box-shadow:0 4px 12px rgba(0,0,0,0.25);
+
+    transition:
+        width 0.35s ease,
+        background 0.25s ease;
+}
+
+/* EXPAND ON HOVER */
+#globalToggle:hover{
+
+    width:220px;
+
+    background:#1f2937;
+}
+
+/* ICON */
+.toggle-icon{
+
+    width:44px;
+    min-width:44px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-size:18px;
+
+    flex-shrink:0;
+}
+
+/* TEXT */
+.toggle-text{
+
+    max-width:0;
+
+    overflow:hidden;
+
+    white-space:nowrap;
+
+    font-size:14px;
+    font-weight:bold;
+
+    transition:
+        max-width 0.35s ease,
+        opacity 0.2s ease;
+
+    opacity:0;
+}
+
+/* SHOW TEXT */
+#globalToggle:hover .toggle-text{
+
+    max-width:180px;
+
+    opacity:1;
+}
+
+/* URL INPUT GRID */
+.url-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+    margin-bottom:10px;
+}
+
+.main-url{
+    width:100%;
+    height:40px;
+    border:1px solid #d1d5db;
+    border-radius:10px;
+    padding:0 12px;
+    outline:none;
+    font-size:14px;
+}
+
+.main-url:focus{
+    border-color:#2563eb;
+}
+
+/* BUTTON AREA */
+.center-btn{
+    display:flex;
+    justify-content:center;
+}
+
+/* LOAD BUTTON */
+.load-all-btn{
+    height:40px;
+    padding:0 20px;
+    border:none;
+    border-radius:10px;
+    background:#2563eb;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    font-size:14px;
+}
+
+.load-all-btn:hover{
+    background:#1d4ed8;
+}
+
+/* FRAME GRID */
+.frame-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+}
+
+/* CARD */
+.browser-card{
+    position:relative;
+    border:1px solid #dbeafe;
+    border-radius:12px;
+    overflow:hidden;
+    background:white;
+}
+
+/* TOP TOOLBAR */
+.browser-top{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:8px;
+    background:#f8fafc;
+    border-bottom:1px solid #e5e7eb;
+    transition:0.3s;
+    overflow:hidden;
+}
+
+/* COLLAPSED */
+.browser-top.collapsed{
+    height:0;
+    padding:0;
+    border:none;
+    opacity:0;
+}
+
+/* TOOLBAR TOGGLE */
+.toolbar-toggle{
+    position:absolute;
+    top:10px;
+    right:10px;
+    z-index:50;
+
+    width:36px;
+    height:36px;
+
+    border:none;
+    border-radius:8px;
+
+    background:rgba(0,0,0,0.65);
+    color:white;
+
+    cursor:pointer;
+    font-size:16px;
+
+    backdrop-filter:blur(4px);
+}
+
+/* PLAYER AREA */
+.player-container{
+    position:relative;
+    width:100%;
+    height:44vh;
+    background:white;
+    overflow:hidden;
+    transition:0.3s;
+}
+
+/* EXPANDED PLAYER */
+.player-container.expanded{
+    height:56vh;
+}
+
+/* REFRESH */
+.nav-btn{
+    width:38px;
+    height:36px;
+    border:none;
+    border-radius:8px;
+    background:white;
+    border:1px solid #d1d5db;
+    cursor:pointer;
+    font-size:15px;
+}
+
+/* ADDRESS */
+.address-bar{
+    flex:1;
+    height:36px;
+    border:1px solid #d1d5db;
+    border-radius:8px;
+    padding:0 10px;
+    outline:none;
+    font-size:13px;
+}
+
+/* GO BUTTON */
+.go-btn{
+    height:36px;
+    padding:0 14px;
+    border:none;
+    border-radius:8px;
+    background:#10b981;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* LOCAL BUTTON */
+.browser-btn{
+    height:36px;
+    padding:0 14px;
+    border:none;
+    border-radius:8px;
+    background:#f59e0b;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:13px;
+}
+
+/* PLAYER AREA */
+.player-container{
+    position:relative;
+    width:100%;
+    height:42vh;
+    background:white;
+    overflow:hidden;
+}
+
+/* IFRAME + VIDEO */
+.browser-frame,
+.local-video{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    border:none;
+}
+
+/* BROWSER */
+.browser-frame{
+    display:block;
+    background:white;
+}
+
+/* VIDEO */
+.local-video{
+    display:none;
+    background:black;
+    object-fit:contain;
+}
+
+/* TABLET */
+@media(max-width:1024px){
+
+    .url-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .player-container{
+        height:38vh;
+    }
+}
+
+/* MOBILE */
+@media(max-width:768px){
+
+    .frame-grid{
+        grid-template-columns:1fr;
+    }
+
+    .url-grid{
+        grid-template-columns:1fr;
+    }
+
+    .browser-top{
+        flex-wrap:wrap;
+    }
+
+    .address-bar{
+        width:100%;
+        flex:none;
+    }
+
+    .player-container{
+        height:320px;
+    }
+
+    .load-all-btn{
+        width:100%;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<button id="globalToggle" onclick="toggleAllToolbars()">
+	<span class="toggle-icon">☰</span>
+	
+	<span class="toggle-text">
+		HIDE CONTROLS
+	</span>
+</button>
+
+<div class="container">
+
+    <!-- TOP -->
+    <div class="top-panel">
+
+        <div class="title">
+            <h1>4 Screen Browser Player + Local MP4 Video Player Support</h1>
+        </div>
+
+        <!-- URL INPUT -->
+        <div class="url-grid">
+
+            <input class="main-url"
+                id="main1"
+                value="https://suprememastertv.com/max">
+
+            <input class="main-url"
+                id="main2"
+                value="https://suprememastertv.com/max">
+
+            <input class="main-url"
+                id="main3"
+                value="https://suprememastertv.com/max">
+
+            <input class="main-url"
+                id="main4"
+                value="https://suprememastertv.com/max">
+
+        </div>
+
+        <!-- LOAD BUTTON -->
+        <div class="center-btn">
+            <button class="load-all-btn"
+                onclick="loadAllFrames()">
+                LOAD ALL SCREENS
+            </button>
+        </div>
+
+    </div>
+
+    <!-- SCREEN GRID -->
+    <div class="frame-grid">
+
+        <!-- FRAME 1 -->
+        <div class="browser-card">
+			
+            <div class="browser-top">
+                <button class="nav-btn"
+                    onclick="reloadFrame(1)">
+                    ↻
+                </button>
+
+                <input class="address-bar"
+                    id="address1"
+                    value="https://suprememastertv.com/max">
+
+                <button class="go-btn"
+                    onclick="loadSingleFrame(1)">
+                    GO
+                </button>
+
+                <label class="browser-btn">
+
+                    CARI DP LOCAL
+
+                    <input type="file"
+                        accept="video/mp4,video/webm,video/ogg"
+                        hidden
+                        onchange="loadLocalVideo(event,1)">
+
+                </label>
+
+            </div>
+
+            <div class="player-container">
+
+                <iframe id="frame1"
+                    class="browser-frame">
+                </iframe>
+
+                <video id="video1"
+                    class="local-video"
+					controls
+					autoplay
+					loop
+					playsinline>
+                </video>
+
+            </div>
+
+        </div>
+
+        <!-- FRAME 2 -->
+        <div class="browser-card">
+		
+            <div class="browser-top">
+                <button class="nav-btn"
+                    onclick="reloadFrame(2)">
+                    ↻
+                </button>
+
+                <input class="address-bar"
+                    id="address2"
+                    value="https://suprememastertv.com/max">
+
+                <button class="go-btn"
+                    onclick="loadSingleFrame(2)">
+                    GO
+                </button>
+
+                <label class="browser-btn">
+
+                    CARI D.PRAYER LOCAL
+
+                    <input type="file"
+                        accept="video/mp4,video/webm,video/ogg"
+                        hidden
+                        onchange="loadLocalVideo(event,2)">
+
+                </label>
+
+            </div>
+
+            <div class="player-container">
+
+                <iframe id="frame2"
+                    class="browser-frame">
+                </iframe>
+
+                <video id="video2"
+                    class="local-video"
+					controls
+					autoplay
+					loop
+					playsinline>
+                </video>
+
+            </div>
+
+        </div>
+
+        <!-- FRAME 3 -->
+        <div class="browser-card">
+			
+            <div class="browser-top">
+
+                <button class="nav-btn"
+                    onclick="reloadFrame(3)">
+                    ↻
+                </button>
+
+                <input class="address-bar"
+                    id="address3"
+                    value="https://suprememastertv.com/max">
+
+                <button class="go-btn"
+                    onclick="loadSingleFrame(3)">
+                    GO
+                </button>
+
+                <label class="browser-btn">
+
+                    CARI D.PRAYER LOCAL
+
+                    <input type="file"
+                        accept="video/mp4,video/webm,video/ogg"
+                        hidden
+                        onchange="loadLocalVideo(event,3)">
+
+                </label>
+
+            </div>
+
+            <div class="player-container">
+
+                <iframe id="frame3"
+                    class="browser-frame">
+                </iframe>
+
+                <video id="video3"
+                    class="local-video"
+					controls
+					autoplay
+					loop
+					playsinline>
+                </video>
+
+            </div>
+
+        </div>
+
+        <!-- FRAME 4 -->
+        <div class="browser-card">
+			
+            <div class="browser-top">
+
+                <button class="nav-btn"
+                    onclick="reloadFrame(4)">
+                    ↻
+                </button>
+
+                <input class="address-bar"
+                    id="address4"
+                    value="https://suprememastertv.com/max">
+
+                <button class="go-btn"
+                    onclick="loadSingleFrame(4)">
+                    GO
+                </button>
+
+                <label class="browser-btn">
+
+                    CARI D.PRAYER LOCAL
+
+                    <input type="file"
+                        accept="video/mp4,video/webm,video/ogg"
+                        hidden
+                        onchange="loadLocalVideo(event,4)">
+
+                </label>
+
+            </div>
+
+            <div class="player-container">
+
+                <iframe id="frame4"
+                    class="browser-frame">
+                </iframe>
+
+                <video id="video4"
+                    class="local-video"
+					controls
+					autoplay
+					loop
+					playsinline>
+                </video>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+/* SAFE URL */
+function safeURL(url){
+
+    try{
+
+        const parsed = new URL(url);
+
+        if(
+            parsed.protocol === "http:" ||
+            parsed.protocol === "https:"
+        ){
+            return parsed.href;
+        }
+
+        return "";
+
+    }catch(err){
+
+        return "";
+
+    }
+}
+
+/* LOAD ALL */
+function loadAllFrames(){
+
+    for(let i=1;i<=4;i++){
+
+        const url =
+            document.getElementById("main"+i).value;
+
+        document.getElementById("address"+i).value =
+            url;
+
+        loadFrame(i,url);
+    }
+}
+
+/* LOAD SINGLE */
+function loadSingleFrame(index){
+
+    const url =
+        document.getElementById("address"+index).value;
+
+    loadFrame(index,url);
+}
+
+/* LOAD URL FRAME */
+function loadFrame(index,url){
+
+    const clean = safeURL(url);
+
+    if(!clean){
+
+        alert("Invalid URL");
+        return;
+    }
+
+    const frame =
+        document.getElementById("frame"+index);
+
+    const video =
+        document.getElementById("video"+index);
+
+    /* SHOW BROWSER */
+    frame.style.display = "block";
+
+    /* HIDE VIDEO */
+    video.style.display = "none";
+
+    /* STOP VIDEO */
+    video.pause();
+
+    /* LOAD URL */
+    frame.src = clean;
+}
+
+/* RELOAD FRAME */
+function reloadFrame(index){
+
+    const frame =
+        document.getElementById("frame"+index);
+
+    const video =
+        document.getElementById("video"+index);
+
+    /* IF VIDEO MODE */
+    if(video.style.display === "block"){
+
+        video.currentTime = 0;
+
+        video.play();
+
+    }else{
+
+        /* RELOAD WEBSITE */
+        frame.src = frame.src;
+    }
+}
+
+/* LOCAL VIDEO */
+function loadLocalVideo(event,index){
+	const file =
+        event.target.files[0];
+
+    if(!file){
+        return;
+    }
+
+    const frame =
+        document.getElementById("frame"+index);
+    const video =
+        document.getElementById("video"+index);
+
+    /* HIDE BROWSER */
+    frame.style.display = "none";
+
+    /* SHOW VIDEO */
+    video.style.display = "block";
+
+    /* AUTO LOOP */
+    video.loop = true;
+
+    /* LOAD VIDEO */
+    const fileURL =
+        URL.createObjectURL(file);
+
+    video.src = fileURL;
+    video.load();
+    /* AUTO PLAY */
+    video.play();
+}
+
+/* GLOBAL TOOLBAR TOGGLE */
+
+let controlsHidden = false;
+
+function toggleAllToolbars(){
+    const toolbars =
+        document.querySelectorAll(".browser-top");
+
+    const players =
+        document.querySelectorAll(".player-container");
+
+    controlsHidden = !controlsHidden;
+
+    /* SHOW / HIDE TOOLBARS */
+    toolbars.forEach(toolbar => {
+
+        if(controlsHidden){
+            toolbar.style.display = "none";
+        }else{
+            toolbar.style.display = "flex";
+        }
+
+    });
+
+    /* RESIZE PLAYER */
+    players.forEach(player => {
+
+        if(controlsHidden){
+            player.style.height = "56vh";
+        }else{
+            player.style.height = "42vh";
+        }
+
+    });
+
+    /* UPDATE TOGGLE TEXT */
+    const text =
+        document.querySelector("#globalToggle .toggle-text");
+
+    if(controlsHidden){
+        text.innerText = "SHOW CONTROLS";
+
+    }else{
+        text.innerText = "HIDE CONTROLS";
+    }
+}
+
+/* AUTO LOAD */
+window.onload = function(){
+
+    loadAllFrames();
+}
+
+</script>
+
+</body>
+</html>
